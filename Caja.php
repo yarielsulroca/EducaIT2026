@@ -12,7 +12,6 @@ class Caja
     public float $ancho;
     public float $alto;
     public float $profundidad;
-
     // Relación: Caja tiene un Producto (puede estar vacía al inicio)
     private ?Producto $producto = null;
 
