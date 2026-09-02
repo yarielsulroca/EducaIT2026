@@ -18,6 +18,7 @@ Este archivo es la documentación completa del servicio.
 
 ```text
 sso-app/
+├── README.md                           ← arranque para estudiantes (clone, .env, puertos)
 ├── SSO-API.md                          ← esta guía
 ├── app/
 │   ├── Http/
@@ -337,17 +338,20 @@ curl http://localhost:8000/api/v1/auth/check ^
 
 ## Arranque local
 
+La guía paso a paso para estudiantes (requisitos, `.env`, SQLite/MySQL, conflictos de puerto y comprobación) está en **[README.md](README.md)**. Receta mínima:
+
 ```bash
 composer install
 copy .env.example .env
 php artisan key:generate
 php artisan migrate
 php artisan db:seed
-php artisan serve
+php artisan serve --port=8001
 ```
 
 - El seeder crea 10 usuarios de factory. Password de factory: `password`.
-- `.env.example` usa SQLite. Si tu `.env` usa MySQL (`DB_DATABASE=laravel`), esa base tiene que existir antes de migrar.
+- `.env.example` usa SQLite. Si tu `.env` usa MySQL, esa base tiene que existir antes de migrar y el nombre no debe coincidir con el de otra app del curso.
+- Si el puerto `8000` ya está ocupado, usá `--port=8001` (o el que esté libre) y alineá `APP_URL` en el `.env`.
 
 Variables propias de este servicio:
 
