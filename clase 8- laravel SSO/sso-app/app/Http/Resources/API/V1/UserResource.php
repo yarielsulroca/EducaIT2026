@@ -8,7 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class UserResource extends JsonResource
 {
     /**
-     * @return array{id: int, name: string, email: string}
+     * @return array{id: int, name: string, email: string, dni: int|null}
      */
     public function toArray(Request $request): array
     {

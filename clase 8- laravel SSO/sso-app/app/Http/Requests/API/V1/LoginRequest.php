@@ -21,7 +21,6 @@ class LoginRequest extends FormRequest
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
             'device' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'dni' => ['sometimes', 'nullable', 'integer', 'digits:8'],
         ];
     }
 }

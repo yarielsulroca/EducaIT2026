@@ -15,7 +15,7 @@ class AuthController extends Controller
 {
     public function register(RegisterRequest $request): JsonResponse
     {
-        $user = User::query()->create($request->safe()->only(['name', 'email', 'password']));
+        $user = User::query()->create($request->safe()->only(['name', 'email', 'password', 'dni']));
 
         return response()->json([
             'message' => 'Registered.',

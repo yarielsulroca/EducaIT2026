@@ -79,7 +79,7 @@ Se mantiene `/up` (health check de Laravel). No es una ruta de negocio.
 2. **Modelo `User`.** Trait `Laravel\Sanctum\HasApiTokens` para emitir y revocar tokens.
 3. **Controladores versionados.** Todo el HTTP de auth quedó en `App\Http\Controllers\API\V1\AuthController`.
 4. **Validación.** Form Requests en `app/Http/Requests/API/V1`. El controlador solo usa `validated()` / `safe()`.
-5. **Respuesta de usuario.** `UserResource` expone `id`, `name`, `email`. Se desactivó el wrap `data` de los resources.
+5. **Respuesta de usuario.** `UserResource` expone `id`, `name`, `email`, `dni`. Se desactivó el wrap `data` de los resources.
 6. **Tokens.** Login y registro llaman a `createToken($device, ['*'])`. El cliente envía `Authorization: Bearer {token}`.
 7. **Rutas protegidas.** `logout` y `check` usan `auth:sanctum`. Token ausente, inválido o revocado → `401`.
 8. **Seguridad.**
@@ -162,6 +162,7 @@ Crea el usuario, hashea la contraseña (cast `hashed` del modelo) y devuelve un 
 | `email` | required, email, max 255, unique en `users` |
 | `password` | required, `Password::defaults()` (mín. 8), confirmed |
 | `password_confirmation` | debe coincidir con `password` |
+| `dni` | opcional, integer de 8 dígitos, unique en `users` |
 | `device` | opcional, string, max 255. Nombre del token (repo que consume el SSO) |
 
 ```http
@@ -174,6 +175,7 @@ Accept: application/json
   "email": "ada@example.com",
   "password": "password",
   "password_confirmation": "password",
+  "dni": 30123456,
   "device": "catalogo-local"
 }
 ```
@@ -188,12 +190,13 @@ Accept: application/json
   "user": {
     "id": 1,
     "name": "Ada Lovelace",
-    "email": "ada@example.com"
+    "email": "ada@example.com",
+    "dni": 30123456
   }
 }
 ```
 
-Errores típicos `422`: email tomado, password sin confirmación, campos vacíos.
+Errores típicos `422`: email tomado, `dni` tomado, `dni` inválido, password sin confirmación, campos vacíos.
 
 ---
 
@@ -208,7 +211,6 @@ Si email o password no coinciden responde `401` (no revela si el usuario existe)
 | `email` | required, email |
 | `password` | required, string |
 | `device` | opcional, string, max 255 |
-| `dni` | opcional, integer de 8 dígitos (aceptado, no se usa para autenticar) |
 
 ```http
 POST /api/v1/auth/login
@@ -232,7 +234,8 @@ Accept: application/json
   "user": {
     "id": 1,
     "name": "Dev User",
-    "email": "dev@example.com"
+    "email": "dev@example.com",
+    "dni": 30123456
   }
 }
 ```
@@ -287,7 +290,8 @@ Accept: application/json
   "user": {
     "id": 1,
     "name": "Dev User",
-    "email": "dev@example.com"
+    "email": "dev@example.com",
+    "dni": 30123456
   }
 }
 ```
@@ -364,7 +368,7 @@ Variables propias de este servicio:
 
 | Tabla | Uso |
 | --- | --- |
-| `users` | Cuentas (`name`, `email`, `password`) |
+| `users` | Cuentas (`name`, `email`, `password`, `dni`) |
 | `personal_access_tokens` | Tokens Sanctum (hash SHA-256, abilities, `expires_at`) |
 
 El token plano (`1|xxxxx`) se muestra **una sola vez** en login/register. En la base solo queda el hash.
@@ -377,8 +381,8 @@ php artisan test --compact tests/Feature/Http/Controllers/API/V1/AuthControllerT
 
 Cubren:
 
-- registro exitoso y persistencia de usuario + token
-- `422` por campos faltantes, email repetido y password sin confirmar
+- registro exitoso y persistencia de usuario + token (con y sin `dni`)
+- `422` por campos faltantes, email repetido, `dni` repetido, `dni` inválido y password sin confirmar
 - login exitoso
 - `422` por email inválido o campos vacíos
 - `401` por email desconocido o password incorrecto (sin crear token)

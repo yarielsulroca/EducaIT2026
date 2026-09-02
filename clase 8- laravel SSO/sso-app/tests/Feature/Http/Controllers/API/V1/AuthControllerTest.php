@@ -9,6 +9,7 @@ describe('register', function () {
             'email' => 'ada@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
+            'dni' => 30123456,
             'device' => 'catalogo-local',
         ]);
 
@@ -18,6 +19,7 @@ describe('register', function () {
             ->assertJsonPath('token_type', 'Bearer')
             ->assertJsonPath('user.name', 'Ada Lovelace')
             ->assertJsonPath('user.email', 'ada@example.com')
+            ->assertJsonPath('user.dni', 30123456)
             ->assertJsonMissingPath('user.password');
 
         expect($response->json('token'))->toBeString()->not->toBeEmpty();
@@ -25,6 +27,7 @@ describe('register', function () {
         $this->assertDatabaseHas('users', [
             'name' => 'Ada Lovelace',
             'email' => 'ada@example.com',
+            'dni' => 30123456,
         ]);
         $this->assertDatabaseHas('personal_access_tokens', [
             'tokenable_id' => $response->json('user.id'),
@@ -69,12 +72,62 @@ describe('register', function () {
                 'password' => 'The password field confirmation does not match.',
             ]);
     });
+
+    it('registers a user without dni', function () {
+        $this->postJson('/api/v1/auth/register', [
+            'name' => 'Ada Lovelace',
+            'email' => 'ada@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])
+            ->assertCreated()
+            ->assertJsonPath('user.dni', null);
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'ada@example.com',
+            'dni' => null,
+        ]);
+    });
+
+    it('returns 422 when the dni has already been taken', function () {
+        User::factory()->create(['dni' => 30123456]);
+
+        $this->postJson('/api/v1/auth/register', [
+            'name' => 'Ada Lovelace',
+            'email' => 'ada@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'dni' => 30123456,
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors([
+                'dni' => 'The dni has already been taken.',
+            ]);
+    });
+
+    it('returns 422 when the dni is not 8 digits', function (int $dni) {
+        $this->postJson('/api/v1/auth/register', [
+            'name' => 'Ada Lovelace',
+            'email' => 'ada@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'dni' => $dni,
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors([
+                'dni' => 'The dni field must be 8 digits.',
+            ]);
+    })->with([
+        'too short' => [1234567],
+        'too long' => [123456789],
+    ]);
 });
 
 describe('login', function () {
     it('authenticates a user and returns a bearer token', function () {
         $user = User::factory()->create([
             'email' => 'dev@example.com',
+            'dni' => 30123456,
         ]);
 
         $response = $this->postJson('/api/v1/auth/login', [
@@ -89,6 +142,7 @@ describe('login', function () {
             ->assertJsonPath('token_type', 'Bearer')
             ->assertJsonPath('user.id', $user->id)
             ->assertJsonPath('user.email', 'dev@example.com')
+            ->assertJsonPath('user.dni', 30123456)
             ->assertJsonMissingPath('user.password');
 
         expect($response->json('token'))->toBeString()->not->toBeEmpty();
@@ -157,6 +211,7 @@ describe('check', function () {
         $user = User::factory()->create([
             'name' => 'Dev User',
             'email' => 'dev@example.com',
+            'dni' => 30123456,
         ]);
         $token = $user->createToken('sso-api')->plainTextToken;
 
@@ -167,6 +222,7 @@ describe('check', function () {
             ->assertJsonPath('user.id', $user->id)
             ->assertJsonPath('user.name', 'Dev User')
             ->assertJsonPath('user.email', 'dev@example.com')
+            ->assertJsonPath('user.dni', 30123456)
             ->assertJsonMissingPath('user.password');
     });
 

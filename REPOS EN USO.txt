@@ -1,0 +1,9 @@
+https://github.com/yarielsulroca/clase5-laravel-tienda.git -> Ejercicio Tienda en Laravel Para Manejo de las Rutas en Modelo vista controlador, framework laravel version 13 implementación con ayuda de la IA. 
+
+/tienda     -> Tenemos el primer ejercicio de un ejemplo de proyecto sin framework laravel solamente php el cual cumple con una estructura en CAPAS Y un modelo Modelo Vista Controlador (MVC). Recuerden que este se conecta a una DB llamada tienda1 creada en MySQL o MariaDB. servidor de 	MySQL del sistema Pannel XAMPP.
+
+
+\clase 8- laravel SSO\sso-app\ -> Micro servicio en laravel para AUTH SIMPLE. o llamado Single Sing On, Este es un micro servicio construido con arquitectura en capas del framework laravel version 13 y Base de datos adaptable según tu configuración en el fichero .env que debes crear en el directorio raíz del proyecto, aconsejo copiar el .env-example y renombrarlo. Este micro servicio contiene además el paquete SANCTUM para manejo de seguridad y CORS de la API además del TOKEN, etc.
+Para esto ver en el directorio SSO\sso-app\config\sanctum.php 
+mas detalles búscalo este paquete en los paquetes de la documentación de laravel. https://laravel.com/framework/docs/13.x/sanctum.
+Objetivo principal es que se creen estructuras relacionales entre backend tienda y sso-app para autenticación con interacción via API REST. 
