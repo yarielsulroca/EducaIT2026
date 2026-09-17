@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'sso' => [
+        'url' => env('SSO_URL', 'http://localhost:8000'),
+    ],
+
 ];

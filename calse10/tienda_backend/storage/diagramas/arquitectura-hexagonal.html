@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arquitectura hexagonal · tienda_backend</title>
+    <style>
+        :root {
+            --ink: #1c1917;
+            --muted: #57534e;
+            --paper: #faf7f2;
+            --card: #fff;
+            --line: #e7e0d6;
+            --infra: #2563eb;
+            --app: #7c3aed;
+            --dom: #059669;
+            --why: #c2410c;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: var(--paper);
+            color: var(--ink);
+            line-height: 1.55;
+        }
+        main { max-width: 880px; margin: 0 auto; padding: 32px 20px 80px; }
+        h1 { font-size: 2rem; letter-spacing: -0.03em; margin: 0 0 8px; }
+        h2 { font-size: 1.35rem; margin: 40px 0 12px; letter-spacing: -0.02em; }
+        h3 { font-size: 1.05rem; margin: 20px 0 8px; }
+        p, li { color: var(--ink); }
+        .lead { font-size: 1.15rem; color: var(--muted); margin: 0 0 28px; }
+        .hero {
+            display: grid;
+            gap: 24px;
+            align-items: center;
+        }
+        @media (min-width: 760px) {
+            .hero { grid-template-columns: 1.1fr 0.9fr; }
+        }
+        .figure {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 16px;
+            margin: 16px 0 24px;
+        }
+        .figure svg { display: block; width: 100%; height: auto; }
+        .caption { margin: 10px 0 0; font-size: 0.9rem; color: var(--muted); text-align: center; }
+        .why {
+            background: #fff7ed;
+            border-left: 4px solid var(--why);
+            border-radius: 0 12px 12px 0;
+            padding: 12px 16px;
+            margin: 16px 0;
+        }
+        .why strong { color: var(--why); }
+        .layers { display: grid; gap: 12px; }
+        .layer {
+            border-radius: 16px;
+            padding: 14px 16px;
+            color: #fff;
+        }
+        .layer.dom { background: var(--dom); }
+        .layer.app { background: var(--app); }
+        .layer.infra { background: var(--infra); }
+        .layer code { background: rgb(255 255 255 / 0.18); padding: 1px 6px; border-radius: 6px; }
+        .layer p { margin: 6px 0 0; color: rgb(255 255 255 / 0.92); font-size: 0.95rem; }
+        .compare {
+            display: grid;
+            gap: 12px;
+        }
+        @media (min-width: 720px) {
+            .compare { grid-template-columns: 1fr 1fr; }
+        }
+        .box {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 16px;
+        }
+        .box h3 { margin-top: 0; }
+        .bad { border-color: #fecaca; background: #fef2f2; }
+        .good { border-color: #a7f3d0; background: #ecfdf5; }
+        pre {
+            margin: 0;
+            overflow-x: auto;
+            background: #1c1917;
+            color: #f5f5f4;
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 0.82rem;
+            line-height: 1.45;
+        }
+        .flow { list-style: none; margin: 0; padding: 0; }
+        .flow li {
+            position: relative;
+            background: var(--card);
+            border: 2px solid var(--line);
+            border-radius: 14px;
+            padding: 12px 14px 12px 62px;
+            min-height: 70px;
+        }
+        .flow li + li { margin-top: 22px; }
+        .flow li + li::before {
+            content: "";
+            position: absolute;
+            left: 28px;
+            top: -22px;
+            height: 22px;
+            border-left: 4px solid #44403c;
+        }
+        .n {
+            position: absolute;
+            left: 12px;
+            top: 16px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-weight: 700;
+            background: #44403c;
+        }
+        .infra-step { border-color: var(--infra); background: #eff6ff; }
+        .infra-step .n { background: var(--infra); }
+        .app-step { border-color: var(--app); background: #f5f3ff; }
+        .app-step .n { background: var(--app); }
+        .dom-step { border-color: var(--dom); background: #ecfdf5; }
+        .dom-step .n { background: var(--dom); }
+        .tag {
+            float: right;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #e7e5e4;
+        }
+        .back {
+            margin-top: 16px;
+            padding: 14px 16px;
+            border: 2px dashed #0891b2;
+            background: #ecfeff;
+            border-radius: 14px;
+        }
+        ul.plain { padding-left: 1.2rem; }
+        footer { margin-top: 48px; color: var(--muted); font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+<main>
+    <p class="tag" style="float:none; display:inline-block; margin-bottom:12px;">Guía de clase · tienda_backend</p>
+    <h1>Arquitectura hexagonal, sin misterio</h1>
+    <p class="lead">No es un hexágono mágico. Es una regla: <strong>el negocio vive en el centro</strong> y el mundo de afuera (formularios, JSON, Eloquent, SQLite) se enchufa en los bordes.</p>
+
+    <section class="hero">
+        <div>
+            <p>Imaginá un enchufe de la pared. El hueco es el <strong>puerto</strong>: “necesito guardar un producto”. El cable que enchufás es el <strong>adaptador</strong>: Eloquent, o un fake en memoria para tests.</p>
+            <p>El centro no pregunta “¿esto es Laravel?”. Solo dice: “guardame este producto”. Por eso el mismo caso de uso sirve para la API, para la vitrina HTML y para un test sin base de datos.</p>
+        </div>
+        <div class="figure">
+            <svg viewBox="0 0 420 320" role="img" aria-label="Hexágono con puertos a izquierda y derecha">
+                <rect width="420" height="320" fill="#fffaf3"/>
+                <polygon points="210,40 330,110 330,210 210,280 90,210 90,110" fill="#e2e8f0" stroke="#1c1917" stroke-width="2"/>
+                <polygon points="210,85 290,130 290,190 210,235 130,190 130,130" fill="#fff" stroke="#7c3aed" stroke-width="2"/>
+                <polygon points="210,125 250,148 250,182 210,205 170,182 170,148" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+                <text x="210" y="62" text-anchor="middle" font-size="12" fill="#334155">Infraestructura</text>
+                <text x="210" y="118" text-anchor="middle" font-size="12" fill="#6d28d9">Aplicación</text>
+                <text x="210" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">Dominio</text>
+                <rect x="8" y="130" width="78" height="52" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+                <text x="47" y="152" text-anchor="middle" font-size="11" fill="#1e3a8a">HTTP</text>
+                <text x="47" y="168" text-anchor="middle" font-size="10" fill="#1e3a8a">form / API</text>
+                <rect x="334" y="130" width="78" height="52" rx="8" fill="#ffedd5" stroke="#ea580c"/>
+                <text x="373" y="152" text-anchor="middle" font-size="11" fill="#9a3412">Eloquent</text>
+                <text x="373" y="168" text-anchor="middle" font-size="10" fill="#9a3412">SQLite</text>
+                <path d="M86 156 H128" stroke="#2563eb" stroke-width="2" marker-end="url(#a)"/>
+                <path d="M292 156 H332" stroke="#ea580c" stroke-width="2" marker-end="url(#b)"/>
+                <defs>
+                    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#2563eb"/></marker>
+                    <marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#ea580c"/></marker>
+                </defs>
+            </svg>
+            <p class="caption">Izquierda: el mundo entra (request). Derecha: el mundo sale (base). El centro no los conoce.</p>
+        </div>
+    </section>
+
+    <h2>¿Por qué se hace así?</h2>
+    <div class="why">
+        <strong>No es para escribir más archivos.</strong> Es para que un cambio de Laravel, de JSON o de SQLite no te obligue a reescribir la regla de “cómo se crea un producto”.
+    </div>
+    <ul class="plain">
+        <li><strong>El negocio no se mezcla con el framework.</strong> En clase 5 el controlador hacía <code>Producto::create()</code>. Acá el controlador no toca Eloquent.</li>
+        <li><strong>Se puede testear sin HTTP ni base.</strong> El caso de uso recibe un repositorio falso en memoria.</li>
+        <li><strong>Dos entradas, un mismo centro.</strong> La vitrina HTML y la API JSON usan los mismos casos de uso.</li>
+        <li><strong>La base de clase 5 queda en el borde.</strong> Si mañana pasa a MySQL, cambiás el adaptador, no el dominio.</li>
+    </ul>
+
+    <h2>Las tres capas de este proyecto</h2>
+    <div class="layers">
+        <div class="layer dom">
+            <strong>1. Dominio · el centro</strong>
+            <p>Qué <em>es</em> un producto y qué se puede hacer con él. PHP puro. Carpeta <code>app/Domain/Producto</code>.</p>
+        </div>
+        <div class="layer app">
+            <strong>2. Aplicación · los casos de uso</strong>
+            <p>Un verbo por clase: listar, obtener, crear, actualizar, borrar. Carpeta <code>app/Application/Producto</code>.</p>
+        </div>
+        <div class="layer infra">
+            <strong>3. Infraestructura · los enchufes</strong>
+            <p>HTTP (controladores, Blade, Form Requests) y persistencia (Eloquent). Carpeta <code>app/Infrastructure</code>.</p>
+        </div>
+    </div>
+    <p>Regla de oro: <strong>hacia adentro no se mira hacia afuera</strong>. El dominio no importa Laravel. La aplicación no importa Eloquent. La infraestructura sí puede hablar con todos.</p>
+
+    <h2>Puerto y adaptador (el truco)</h2>
+    <p>El dominio declara un enchufe: “alguien tiene que saber guardar productos”. Eso es la interfaz <code>ProductoRepository</code>. No tiene SQL.</p>
+    <pre>interface ProductoRepository
+{
+    public function all(): array;
+    public function findOrFail(int $id): Producto;
+    public function save(Producto $producto): Producto;
+    public function delete(int $id): void;
+}</pre>
+    <p>Laravel enchufa la implementación real en <code>AppServiceProvider</code>:</p>
+    <pre>$this->app->bind(
+    ProductoRepository::class,
+    EloquentProductoRepository::class
+);</pre>
+    <div class="why">
+        <strong>Por qué el bind:</strong> el caso de uso pide <code>ProductoRepository</code> (el hueco). Laravel le entrega <code>EloquentProductoRepository</code> (el cable). El caso de uso nunca escribe <code>new EloquentProductoRepository</code>.
+    </div>
+
+    <div class="figure">
+        <svg viewBox="0 0 760 220" role="img" aria-label="Caso de uso pide el puerto y Laravel inyecta Eloquent">
+            <rect width="760" height="220" fill="#fffaf3"/>
+            <rect x="20" y="70" width="200" height="80" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+            <text x="120" y="104" text-anchor="middle" font-size="14" font-weight="700" fill="#5b21b6">CreateProductoUseCase</text>
+            <text x="120" y="126" text-anchor="middle" font-size="12" fill="#6d28d9">pide el puerto</text>
+            <path d="M220 110 H300" stroke="#1c1917" stroke-width="2" marker-end="url(#c)"/>
+            <rect x="300" y="70" width="170" height="80" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+            <text x="385" y="104" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">ProductoRepository</text>
+            <text x="385" y="126" text-anchor="middle" font-size="12" fill="#047857">puerto (interfaz)</text>
+            <path d="M470 110 H548" stroke="#1c1917" stroke-width="2" marker-end="url(#c)"/>
+            <rect x="548" y="70" width="192" height="80" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+            <text x="644" y="104" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">EloquentProducto…</text>
+            <text x="644" y="126" text-anchor="middle" font-size="12" fill="#c2410c">adaptador real</text>
+            <text x="385" y="40" text-anchor="middle" font-size="13" fill="#57534e">Laravel hace el bind: “cuando pidan el puerto, den este adaptador”</text>
+            <defs>
+                <marker id="c" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#1c1917"/></marker>
+            </defs>
+        </svg>
+        <p class="caption">En tests, en vez de Eloquent enchufás InMemoryProductoRepository. El caso de uso no cambia.</p>
+    </div>
+
+    <h2>Ejemplo 1 — GET /api/v1/productos (y la vitrina)</h2>
+    <p>Listar productos. El cliente pide la lista. Nadie en el centro ejecuta <code>ProductoModel::all()</code>.</p>
+    <ol class="flow">
+        <li>
+            <span class="n">1</span>
+            <span class="tag">afuera</span>
+            <strong>Cliente</strong>
+            <div>Navegador en <code>/</code> o Postman en <code>GET /api/v1/productos</code>.</div>
+        </li>
+        <li class="infra-step">
+            <span class="n">2</span>
+            <span class="tag">infra HTTP</span>
+            <strong>CatalogoController o ProductoController</strong>
+            <div>Solo traduce HTTP. Llama a <code>ListProductosUseCase</code>. No hay Eloquent acá.</div>
+        </li>
+        <li class="app-step">
+            <span class="n">3</span>
+            <span class="tag">aplicación</span>
+            <strong>ListProductosUseCase::handle()</strong>
+            <div>La intención: “dame los productos”. Pregunta al puerto <code>all()</code>.</div>
+        </li>
+        <li class="dom-step">
+            <span class="n">4</span>
+            <span class="tag">dominio</span>
+            <strong>ProductoRepository (puerto)</strong>
+            <div>Contrato. Todavía no hay SQL. Solo “alguien sabe listar”.</div>
+        </li>
+        <li class="infra-step">
+            <span class="n">5</span>
+            <span class="tag">infra DB</span>
+            <strong>EloquentProductoRepository</strong>
+            <div>Acá sí: <code>ProductoModel::query()</code> y convierte cada fila en entidad <code>Producto</code>.</div>
+        </li>
+        <li>
+            <span class="n">6</span>
+            <span class="tag">datos</span>
+            <strong>SQLite · tabla productos</strong>
+            <div>La misma base que clase 5.</div>
+        </li>
+    </ol>
+    <div class="back">La respuesta sube: entidades → Blade (vitrina) o <code>ProductoResource</code> (JSON). El dominio nunca armó HTML ni JSON.</div>
+    <div class="why">
+        <strong>Por qué tantos pasos:</strong> el paso 3 se puede probar con un array en memoria. El paso 2 se puede cambiar (Blade o JSON) sin tocar el paso 3. El paso 5 se puede cambiar (MySQL) sin tocar el paso 4.
+    </div>
+
+    <h2>Ejemplo 2 — POST desde un formulario</h2>
+    <p>Crear un producto. El formulario manda <code>nombre</code>, <code>descripcion</code>, <code>precio</code>, <code>stock</code>, <code>peso</code>.</p>
+    <ol class="flow">
+        <li>
+            <span class="n">1</span>
+            <span class="tag">afuera</span>
+            <strong>Formulario</strong>
+            <div><code>POST /api/v1/productos</code> con esos campos.</div>
+        </li>
+        <li class="infra-step">
+            <span class="n">2</span>
+            <span class="tag">infra HTTP</span>
+            <strong>StoreProductoRequest</strong>
+            <div>Valida. Si el precio es negativo, 422 y el flujo muere acá. El dominio ni se entera.</div>
+        </li>
+        <li class="infra-step">
+            <span class="n">3</span>
+            <span class="tag">infra HTTP</span>
+            <strong>ProductoController::store</strong>
+            <div>Arma <code>ProductoData</code> con lo ya validado y llama al caso de uso.</div>
+        </li>
+        <li class="app-step">
+            <span class="n">4</span>
+            <span class="tag">aplicación</span>
+            <strong>CreateProductoUseCase</strong>
+            <div>Crea la entidad <code>Producto</code> (sin id) y pide <code>save()</code> al puerto.</div>
+        </li>
+        <li class="dom-step">
+            <span class="n">5</span>
+            <span class="tag">dominio</span>
+            <strong>Producto + ProductoRepository::save</strong>
+            <div>El producto de negocio no es el Model de Laravel. Es un objeto PHP.</div>
+        </li>
+        <li class="infra-step">
+            <span class="n">6</span>
+            <span class="tag">infra DB</span>
+            <strong>EloquentProductoRepository</strong>
+            <div><code>INSERT</code> en <code>productos</code> y devuelve la entidad con id.</div>
+        </li>
+    </ol>
+    <div class="back">Vuelta: <code>ProductoResource</code> responde JSON <strong>201</strong>. La vitrina, si listás de nuevo, ya muestra la fila nueva.</div>
+
+    <h2>Clase 5 vs este proyecto</h2>
+    <div class="compare">
+        <div class="box bad">
+            <h3>Laravel clásico (clase 5)</h3>
+            <pre>Producto::create(
+    $request->validated()
+);</pre>
+            <p>El controlador habla con la tabla. Simple para empezar. Si cambiás de Eloquent o de API, tocás el mismo lugar donde vive la regla de negocio.</p>
+        </div>
+        <div class="box good">
+            <h3>Hexagonal (tienda_backend)</h3>
+            <pre>$createProducto->handle(
+    ProductoData::fromArray(
+        $request->safe()->only([...])
+    )
+);</pre>
+            <p>El controlador solo traduce. Crear el producto es un caso de uso. Guardar es un puerto. SQL es un adaptador.</p>
+        </div>
+    </div>
+
+    <h2>Mapa de archivos (este repo)</h2>
+    <pre>app/Domain/Producto/
+  Entities/Producto.php                 ← qué es un producto
+  Repositories/ProductoRepository.php   ← puerto
+  Exceptions/ProductoNotFoundException.php
+
+app/Application/Producto/
+  ListProductosUseCase.php
+  GetProductoUseCase.php
+  CreateProductoUseCase.php
+  UpdateProductoUseCase.php
+  DeleteProductoUseCase.php
+  ProductoData.php                      ← datos de entrada ya limpios
+
+app/Infrastructure/
+  Http/Controllers/Api/V1/...           ← adaptador JSON
+  Http/Controllers/Web/CatalogoController.php  ← adaptador vitrina
+  Persistence/Eloquent/ProductoModel.php
+  Persistence/Eloquent/EloquentProductoRepository.php</pre>
+
+    <h2>Cómo se testea (y por qué importa)</h2>
+    <p>Un test de caso de uso no levanta Laravel HTTP. Le pasa un <code>InMemoryProductoRepository</code>:</p>
+    <pre>$repo = new InMemoryProductoRepository;
+$useCase = new CreateProductoUseCase($repo);
+
+$producto = $useCase->handle(new ProductoData(
+    nombre: 'Café',
+    descripcion: '1kg',
+    precio: '99.99',
+    stock: 10,
+    peso: '1.00',
+));</pre>
+    <div class="why">
+        <strong>Por qué el fake:</strong> estás probando “crear producto”, no SQLite ni el router. Si el test del caso de uso pasa y el de HTTP falla, el bug está en el adaptador, no en el negocio.
+    </div>
+
+    <h2>Receta cuando agregues otra cosa (por ejemplo categorías)</h2>
+    <ol class="plain">
+        <li>Dominio: entidad + puerto (+ excepción si hace falta).</li>
+        <li>Aplicación: casos de uso y DTO.</li>
+        <li>Infra: Eloquent + bind en el provider.</li>
+        <li>Infra HTTP: Form Request, Resource o Blade, controlador flaco.</li>
+        <li>Tests: fake en unidad + request HTTP en feature.</li>
+    </ol>
+    <p>Si te dan ganas de poner <code>ProductoModel::create()</code> en el controlador, pará: ese es exactamente el atajo que esta arquitectura quiere evitar.</p>
+
+    <footer>
+        Archivo de clase: <code>storage/diagramas/arquitectura-hexagonal.html</code>.
+        Abrilo con doble clic. Los flujos GET/POST también están en esta carpeta.
+    </footer>
+</main>
+</body>
+</html>

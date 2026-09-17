@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1240" width="1000" height="1240" role="img">
+  <title>Flujo POST desde formulario en arquitectura hexagonal</title>
+  <rect width="1000" height="1240" fill="#f8fafc"/>
+  <text x="40" y="48" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700">POST desde el formulario</text>
+  <text x="40" y="80" fill="#475569" font-family="Segoe UI, Arial, sans-serif" font-size="16">El formulario no habla con Eloquent: pasa por validación, caso de uso y puerto</text>
+
+  <rect x="40" y="110" width="520" height="108" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <circle cx="78" cy="164" r="20" fill="#334155"/>
+  <text x="78" y="171" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">1</text>
+  <text x="114" y="148" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">Formulario</text>
+  <text x="114" y="176" fill="#475569" font-family="Segoe UI, Arial, sans-serif" font-size="15">nombre, descripcion, precio,</text>
+  <text x="114" y="198" fill="#475569" font-family="Segoe UI, Arial, sans-serif" font-size="15">stock, peso ? POST /api/v1/productos</text>
+  <text x="430" y="168" fill="#64748b" font-family="Segoe UI, Arial, sans-serif" font-size="13">afuera</text>
+
+  <path d="M78 218 v28" stroke="#334155" stroke-width="3" fill="none" marker-end="url(#flecha)"/>
+
+  <rect x="40" y="252" width="520" height="88" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <circle cx="78" cy="296" r="20" fill="#2563eb"/>
+  <text x="78" y="303" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">2</text>
+  <text x="114" y="286" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">StoreProductoRequest</text>
+  <text x="114" y="314" fill="#1e3a8a" font-family="Segoe UI, Arial, sans-serif" font-size="15">Valida. Si falla: 422 y no sigue</text>
+  <text x="400" y="300" fill="#1d4ed8" font-family="Segoe UI, Arial, sans-serif" font-size="13">infra</text>
+
+  <path d="M78 340 v28" stroke="#334155" stroke-width="3" fill="none" marker-end="url(#flecha)"/>
+
+  <rect x="40" y="374" width="520" height="88" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <circle cx="78" cy="418" r="20" fill="#2563eb"/>
+  <text x="78" y="425" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">3</text>
+  <text x="114" y="408" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">ProductoController</text>
+  <text x="114" y="436" fill="#1e3a8a" font-family="Segoe UI, Arial, sans-serif" font-size="15">Adaptador HTTP · store()</text>
+  <text x="400" y="422" fill="#1d4ed8" font-family="Segoe UI, Arial, sans-serif" font-size="13">infra</text>
+
+  <path d="M78 462 v28" stroke="#334155" stroke-width="3" fill="none" marker-end="url(#flecha)"/>
+
+  <rect x="40" y="496" width="520" height="88" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <circle cx="78" cy="540" r="20" fill="#7c3aed"/>
+  <text x="78" y="547" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">4</text>
+  <text x="114" y="530" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">CreateProductoUseCase</text>
+  <text x="114" y="558" fill="#5b21b6" font-family="Segoe UI, Arial, sans-serif" font-size="15">ProductoData · handle()</text>
+  <text x="408" y="544" fill="#6d28d9" font-family="Segoe UI, Arial, sans-serif" font-size="13">app</text>
+
+  <path d="M78 584 v28" stroke="#334155" stroke-width="3" fill="none" marker-end="url(#flecha)"/>
+
+  <rect x="40" y="618" width="520" height="88" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+  <circle cx="78" cy="662" r="20" fill="#059669"/>
+  <text x="78" y="669" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">5</text>
+  <text x="114" y="652" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">ProductoRepository</text>
+  <text x="114" y="680" fill="#065f46" font-family="Segoe UI, Arial, sans-serif" font-size="15">Puerto del dominio · save()</text>
+  <text x="392" y="666" fill="#047857" font-family="Segoe UI, Arial, sans-serif" font-size="13">dominio</text>
+
+  <path d="M78 706 v28" stroke="#334155" stroke-width="3" fill="none" marker-end="url(#flecha)"/>
+
+  <rect x="40" y="740" width="520" height="88" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+  <circle cx="78" cy="784" r="20" fill="#ea580c"/>
+  <text x="78" y="791" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">6</text>
+  <text x="114" y="774" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700">EloquentProductoRepository</text>
+  <text x="114" y="802" fill="#9a3412" font-family="Segoe UI, Arial, sans-serif" font-size="15">INSERT en tabla productos</text>
+  <text x="400" y="788" fill="#c2410c" font-family="Segoe UI, Arial, sans-serif" font-size="13">infra</text>
+
+  <rect x="40" y="860" width="520" height="72" rx="12" fill="#ffedd5" stroke="#ca8a04" stroke-width="2"/>
+  <text x="60" y="892" fill="#854d0e" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Vuelta: 6 ? 5 ? 4 ? 3</text>
+  <text x="60" y="916" fill="#a16207" font-family="Segoe UI, Arial, sans-serif" font-size="15">ProductoResource responde 201 Created</text>
+
+  <polygon points="800,220 930,295 930,445 800,520 670,445 670,295" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+  <polygon points="800,270 880,316 880,424 800,470 720,424 720,316" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+  <polygon points="800,318 842,342 842,398 800,422 758,398 758,342" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+  <text x="800" y="248" text-anchor="middle" fill="#334155" font-family="Segoe UI, Arial, sans-serif" font-size="14">Infraestructura</text>
+  <text x="800" y="308" text-anchor="middle" fill="#5b21b6" font-family="Segoe UI, Arial, sans-serif" font-size="14">Aplicación</text>
+  <text x="800" y="374" text-anchor="middle" fill="#065f46" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Dominio</text>
+  <text x="800" y="560" text-anchor="middle" fill="#0f172a" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Idea clave</text>
+  <text x="800" y="588" text-anchor="middle" fill="#475569" font-family="Segoe UI, Arial, sans-serif" font-size="14">El formulario llega al borde HTTP</text>
+  <text x="800" y="610" text-anchor="middle" fill="#475569" font-family="Segoe UI, Arial, sans-serif" font-size="14">El caso de uso no ve el request</text>
+  <text x="800" y="632" text-anchor="middle" fill="#475569" font-family="Segoe UI, Arial, sans-serif" font-size="14">SQL solo existe en el adaptador 6</text>
+
+  <defs>
+    <marker id="flecha" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#334155"/>
+    </marker>
+  </defs>
+</svg>

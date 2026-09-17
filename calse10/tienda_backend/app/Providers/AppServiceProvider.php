@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Domain\Producto\Repositories\ProductoRepository;
+use App\Infrastructure\Persistence\Eloquent\EloquentProductoRepository;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +13,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(ProductoRepository::class, EloquentProductoRepository::class);
     }
 
     /**
@@ -21,4 +23,5 @@ class AppServiceProvider extends ServiceProvider
     {
         //
     }
+    
 }
